@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" class="no-js">
 <head>
-<script>document.documentElement.className="js";</script>
+<script>
+document.documentElement.className="js";
+(function(){var t;try{t=localStorage.getItem('theme');}catch(e){}
+if(!t)t=(window.matchMedia&&matchMedia('(prefers-color-scheme:light)').matches)?'light':'dark';
+document.documentElement.setAttribute('data-theme',t);})();
+</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Phyu Phyu Shinn Thant — Digital Forensics & Incident Response</title>
@@ -23,12 +28,22 @@
     --body:"Inter", sans-serif;
     --maxw:1120px;
     --pad:clamp(20px,5vw,72px);
+    --glow:255,255,255;
+    --header-bg:rgba(11,11,12,.55);
+    color-scheme:dark;
+  }
+  [data-theme="light"]{
+    --bg:#F5F5F6;--surface:#FFFFFF;--line:#E3E3E6;--line-bright:#C6C6CC;
+    --muted:#6b6b71;--text:#1b1b1e;--white:#0B0B0C;
+    --glow:11,11,12;--header-bg:rgba(245,245,246,.72);
+    color-scheme:light;
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
     background:var(--bg);color:var(--text);font-family:var(--body);
     line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+    transition:background-color .4s ease,color .4s ease;
   }
   /* grain overlay */
   body::after{
@@ -49,7 +64,7 @@
 
   /* header */
   header{position:fixed;top:0;left:0;right:0;z-index:100;
-    backdrop-filter:blur(10px);background:rgba(11,11,12,.55);border-bottom:1px solid transparent;transition:border-color .3s}
+    backdrop-filter:blur(10px);background:var(--header-bg);border-bottom:1px solid transparent;transition:border-color .3s,background-color .4s}
   header.scrolled{border-color:var(--line)}
   .nav{display:flex;align-items:center;justify-content:space-between;height:66px}
   .brand{font-family:var(--mono);font-weight:500;font-size:13px;letter-spacing:.1em;color:var(--white)}
@@ -73,7 +88,14 @@
   .status{margin-top:40px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
   .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--white);margin-right:9px;
     box-shadow:0 0 0 0 rgba(255,255,255,.6);animation:pulse 2.4s infinite}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}70%{box-shadow:0 0 0 8px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--glow),.5)}70%{box-shadow:0 0 0 8px rgba(var(--glow),0)}100%{box-shadow:0 0 0 0 rgba(var(--glow),0)}}
+  .theme-toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+    font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:2px;
+    padding:7px 11px;transition:color .2s,border-color .2s}
+  .theme-toggle:hover{color:var(--white);border-color:var(--line-bright)}
+  .theme-toggle .tt-glyph{font-size:13px;line-height:1}
+  @media(max-width:640px){.theme-toggle .tt-label{display:none}}
 
   /* section scaffolding */
   section{padding:clamp(80px,12vh,140px) 0;position:relative}
@@ -158,12 +180,17 @@
 <header id="header">
   <div class="wrap nav">
     <a href="#top" class="brand">PPST<span>/</span>zyrathant</a>
-    <nav class="nav-links">
-      <a href="#profile">Profile</a>
-      <a href="#capabilities">Capabilities</a>
-      <a href="#casework">Casework</a>
-      <a href="#contact">Contact</a>
-    </nav>
+    <div style="display:flex;align-items:center;gap:22px">
+      <nav class="nav-links">
+        <a href="#profile">Profile</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#casework">Casework</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle colour theme" title="Toggle theme">
+        <span class="tt-glyph" aria-hidden="true">◐</span><span class="tt-label">Light</span>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -365,13 +392,26 @@
     document.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'));
   }
 
+  // theme toggle
+  const root=document.documentElement;
+  const tBtn=document.getElementById('themeToggle');
+  const tLabel=tBtn.querySelector('.tt-label');
+  function syncLabel(){tLabel.textContent=root.getAttribute('data-theme')==='dark'?'Light':'Dark';}
+  syncLabel();
+  tBtn.addEventListener('click',()=>{
+    const next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('theme',next);}catch(e){}
+    syncLabel();
+  });
+
   // custom cursor
   const cur=document.getElementById('cursor');
   if(!reduce && matchMedia('(hover:hover)').matches){
     let x=innerWidth/2,y=innerHeight/2,cx=x,cy=y;
     addEventListener('mousemove',e=>{x=e.clientX;y=e.clientY;cur.style.opacity=1;});
     (function loop(){cx+=(x-cx)*.2;cy+=(y-cy)*.2;cur.style.transform=`translate(${cx}px,${cy}px) translate(-50%,-50%)`;requestAnimationFrame(loop);})();
-    document.querySelectorAll('a,.tag').forEach(el=>{
+    document.querySelectorAll('a,.tag,.theme-toggle').forEach(el=>{
       el.addEventListener('mouseenter',()=>cur.classList.add('hover'));
       el.addEventListener('mouseleave',()=>cur.classList.remove('hover'));
     });
