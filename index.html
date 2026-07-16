@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<script>document.documentElement.className="js";</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Phyu Phyu Shinn Thant — Digital Forensics & Incident Response</title>
+<meta name="description" content="Phyu Phyu Shinn Thant (Zyra) — final-year IT student specialising in digital forensics and incident response." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0B0C;
+    --surface:#141417;
+    --line:#262629;
+    --line-bright:#3a3a40;
+    --muted:#7d7d84;
+    --text:#E7E7EA;
+    --white:#FFFFFF;
+    --display:"Space Grotesk", sans-serif;
+    --mono:"JetBrains Mono", monospace;
+    --body:"Inter", sans-serif;
+    --maxw:1120px;
+    --pad:clamp(20px,5vw,72px);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);color:var(--text);font-family:var(--body);
+    line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  /* grain overlay */
+  body::after{
+    content:"";position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:.045;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--white);color:var(--bg)}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
+  .mono{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+  /* custom cursor */
+  .cursor{position:fixed;top:0;left:0;width:26px;height:26px;border:1px solid var(--white);border-radius:50%;
+    transform:translate(-50%,-50%);pointer-events:none;z-index:9999;transition:width .2s,height .2s,background .2s,opacity .2s;mix-blend-mode:difference;opacity:0}
+  .cursor.hover{width:52px;height:52px;background:var(--white)}
+  @media (hover:none),(pointer:coarse){.cursor{display:none}}
+
+  /* header */
+  header{position:fixed;top:0;left:0;right:0;z-index:100;
+    backdrop-filter:blur(10px);background:rgba(11,11,12,.55);border-bottom:1px solid transparent;transition:border-color .3s}
+  header.scrolled{border-color:var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:66px}
+  .brand{font-family:var(--mono);font-weight:500;font-size:13px;letter-spacing:.1em;color:var(--white)}
+  .brand span{color:var(--muted)}
+  .nav-links{display:flex;gap:28px}
+  .nav-links a{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);transition:color .2s}
+  .nav-links a:hover{color:var(--white)}
+  @media(max-width:640px){.nav-links{display:none}}
+
+  /* hero */
+  .hero{min-height:100vh;display:flex;align-items:center;position:relative;padding-top:66px}
+  .hero-grid-lines{position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 33.33%;opacity:.35}
+  .eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+  .eyebrow .tick{width:34px;height:1px;background:var(--line-bright)}
+  h1{font-family:var(--display);font-weight:700;color:var(--white);
+    font-size:clamp(38px,7.2vw,88px);line-height:1.02;letter-spacing:-.02em;max-width:16ch}
+  h1 .dim{color:var(--muted)}
+  .lead{margin-top:30px;max-width:52ch;font-size:clamp(15px,1.6vw,18px);color:var(--text)}
+  .lead b{color:var(--white);font-weight:500}
+  .status{margin-top:40px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--white);margin-right:9px;
+    box-shadow:0 0 0 0 rgba(255,255,255,.6);animation:pulse 2.4s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}70%{box-shadow:0 0 0 8px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+
+  /* section scaffolding */
+  section{padding:clamp(80px,12vh,140px) 0;position:relative}
+  .exhibit{display:flex;align-items:baseline;gap:16px;margin-bottom:44px;border-bottom:1px solid var(--line);padding-bottom:20px}
+  .exhibit .no{font-family:var(--mono);font-size:12px;color:var(--white);letter-spacing:.1em}
+  .exhibit h2{font-family:var(--display);font-weight:600;color:var(--white);font-size:clamp(22px,3.2vw,34px);letter-spacing:-.01em;flex:1}
+  .exhibit .hash{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.04em;display:none}
+  @media(min-width:720px){.exhibit .hash{display:block}}
+
+  /* about */
+  .about-grid{display:grid;grid-template-columns:1fr;gap:40px}
+  @media(min-width:860px){.about-grid{grid-template-columns:1.4fr 1fr}}
+  .about-body p{font-size:clamp(16px,1.7vw,19px);color:var(--text);max-width:60ch}
+  .about-body p+p{margin-top:20px}
+  .facts{border-left:1px solid var(--line);padding-left:26px;align-self:start}
+  .fact{padding:14px 0;border-bottom:1px solid var(--line)}
+  .fact:last-child{border-bottom:0}
+  .fact .k{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);display:block;margin-bottom:5px}
+  .fact .v{color:var(--white);font-size:15px}
+
+  /* skills */
+  .skills-grid{display:grid;grid-template-columns:1fr;gap:0}
+  .srow{display:grid;grid-template-columns:1fr;gap:8px 24px;padding:24px 0;border-bottom:1px solid var(--line)}
+  @media(min-width:720px){.srow{grid-template-columns:200px 1fr}}
+  .srow:first-child{border-top:1px solid var(--line)}
+  .srow .cat{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--white)}
+  .tags{display:flex;flex-wrap:wrap;gap:8px}
+  .tag{font-family:var(--mono);font-size:12px;color:var(--text);border:1px solid var(--line-bright);
+    padding:5px 11px;border-radius:2px;transition:background .2s,color .2s,border-color .2s}
+  .tag:hover{background:var(--white);color:var(--bg);border-color:var(--white)}
+
+  /* projects */
+  .projects{display:grid;grid-template-columns:1fr;gap:0;border-top:1px solid var(--line)}
+  .proj{display:grid;grid-template-columns:1fr;gap:10px;padding:30px 0;border-bottom:1px solid var(--line);
+    position:relative;transition:padding .3s}
+  @media(min-width:820px){.proj{grid-template-columns:56px 1fr 200px;gap:28px;align-items:start}}
+  .proj:hover{padding-left:14px}
+  .proj .idx{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .proj h3{font-family:var(--display);font-weight:600;font-size:clamp(19px,2.4vw,26px);color:var(--white);letter-spacing:-.01em}
+  .proj h3 .arrow{display:inline-block;margin-left:10px;opacity:0;transform:translateX(-6px);transition:.25s}
+  .proj:hover h3 .arrow{opacity:1;transform:translateX(0)}
+  .proj p{color:var(--muted);font-size:15px;max-width:60ch;margin-top:8px}
+  .proj .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .proj .meta span{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.03em}
+  .proj .meta span::after{content:"·";margin-left:6px;color:var(--line-bright)}
+  .proj .meta span:last-child::after{content:""}
+  .proj .role{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text);
+    border:1px solid var(--line);padding:5px 10px;border-radius:2px;justify-self:start;height:fit-content}
+  @media(min-width:820px){.proj .role{justify-self:end}}
+
+  /* contact */
+  .contact h2.big{font-family:var(--display);font-weight:700;color:var(--white);
+    font-size:clamp(34px,7vw,80px);line-height:1.02;letter-spacing:-.02em;margin-bottom:36px}
+  .clinks{display:grid;grid-template-columns:1fr;border-top:1px solid var(--line)}
+  @media(min-width:720px){.clinks{grid-template-columns:1fr 1fr}}
+  .clink{display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:22px 4px;border-bottom:1px solid var(--line);transition:padding .25s,color .2s}
+  @media(min-width:720px){.clink:nth-child(odd){border-right:1px solid var(--line);padding-right:26px}
+    .clink:nth-child(even){padding-left:26px}}
+  .clink:hover{padding-left:16px}
+  .clink .l{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .clink .val{font-family:var(--display);font-size:clamp(17px,2vw,22px);color:var(--white)}
+  .clink .go{font-family:var(--mono);color:var(--muted);transition:transform .25s,color .2s}
+  .clink:hover .go{transform:translate(4px,-4px);color:var(--white)}
+
+  footer{border-top:1px solid var(--line);padding:30px 0}
+  .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+  .foot .mono{font-size:11px}
+
+  /* reveal */
+  .js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+  .js .reveal.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){
+    .js .reveal{opacity:1;transform:none;transition:none}
+    .dot{animation:none}.cursor{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+
+<header id="header">
+  <div class="wrap nav">
+    <a href="#top" class="brand">PPST<span>/</span>zyrathant</a>
+    <nav class="nav-links">
+      <a href="#profile">Profile</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#casework">Casework</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero wrap">
+    <div class="hero-grid-lines" aria-hidden="true"></div>
+    <div style="position:relative;z-index:2;width:100%">
+      <div class="eyebrow reveal">
+        <span class="tick"></span>
+        <span class="mono">Cybersecurity · Digital Forensics &amp; Incident Response</span>
+      </div>
+      <h1 class="reveal">Reconstructing what happened <span class="dim">— and proving it.</span></h1>
+      <p class="lead reveal">I'm <b>Phyu Phyu Shinn Thant (Zyra)</b> — a final-year IT student building toward a career in digital forensics and incident response. I recover evidence, trace attacks, and turn scattered data into a defensible account of the truth.</p>
+      <div class="status reveal">
+        <span class="mono"><span class="dot"></span>Available 2026</span>
+        <span class="mono">Ho Chi Minh City, VN</span>
+        <span class="mono">Monash MCyber applicant</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="profile" class="wrap">
+    <div class="exhibit reveal">
+      <span class="no">EXHIBIT 01</span>
+      <h2>Profile</h2>
+      <span class="hash">sha256 · a3f9c1e7…profile</span>
+    </div>
+    <div class="about-grid">
+      <div class="about-body reveal">
+        <p>My interest in security became specific during a digital forensics course, working an investigation on an AES-256 encrypted disk: recovering hidden evidence, hashing it for integrity, and rebuilding a timeline of what a system's user had actually done. Working out the truth from fragments is the part of the field I keep coming back to.</p>
+        <p>I'm completing a Bachelor of Information Technology at RMIT University Vietnam (GPA 3.8, 50% International Excellence Scholarship), with a minor in Cyber Assurance and a track record across forensic investigation, post-quantum cryptography research, cloud security infrastructure, and full-stack AI delivery for an industry client. Next: a Master of Cybersecurity, and a DFIR career.</p>
+      </div>
+      <div class="facts reveal">
+        <div class="fact"><span class="k">Focus</span><span class="v">Digital Forensics &amp; Incident Response</span></div>
+        <div class="fact"><span class="k">Study</span><span class="v">B. Information Technology, RMIT (2026)</span></div>
+        <div class="fact"><span class="k">Next</span><span class="v">Master of Cybersecurity</span></div>
+        <div class="fact"><span class="k">Languages</span><span class="v">Burmese · English · Japanese</span></div>
+        <div class="fact"><span class="k">Off-screen</span><span class="v">Muay Thai · Lethwei · Guitar · Piano</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAPABILITIES -->
+  <section id="capabilities" class="wrap">
+    <div class="exhibit reveal">
+      <span class="no">EXHIBIT 02</span>
+      <h2>Capabilities</h2>
+      <span class="hash">sha256 · 7b20d4aa…stack</span>
+    </div>
+    <div class="skills-grid">
+      <div class="srow reveal"><div class="cat">Forensics &amp; Security</div>
+        <div class="tags">
+          <span class="tag">Digital Forensics</span><span class="tag">Incident Response</span>
+          <span class="tag">Autopsy</span><span class="tag">Wireshark</span><span class="tag">Kali Linux</span>
+          <span class="tag">Cryptography</span><span class="tag">Network Security</span>
+        </div>
+      </div>
+      <div class="srow reveal"><div class="cat">Languages</div>
+        <div class="tags">
+          <span class="tag">Python</span><span class="tag">SQL</span><span class="tag">Java</span>
+          <span class="tag">JavaScript</span><span class="tag">R</span><span class="tag">HTML/CSS</span>
+        </div>
+      </div>
+      <div class="srow reveal"><div class="cat">Data &amp; AI</div>
+        <div class="tags">
+          <span class="tag">Pandas</span><span class="tag">NumPy</span><span class="tag">scikit-learn</span>
+          <span class="tag">PyTorch</span><span class="tag">TensorFlow</span><span class="tag">LangGraph</span>
+        </div>
+      </div>
+      <div class="srow reveal"><div class="cat">Platform &amp; Tools</div>
+        <div class="tags">
+          <span class="tag">Git</span><span class="tag">FastAPI</span><span class="tag">AWS</span>
+          <span class="tag">Docker</span><span class="tag">PostgreSQL</span><span class="tag">Jupyter</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CASEWORK -->
+  <section id="casework" class="wrap">
+    <div class="exhibit reveal">
+      <span class="no">EXHIBIT 03</span>
+      <h2>Casework</h2>
+      <span class="hash">sha256 · e1c8f0b2…projects</span>
+    </div>
+    <div class="projects">
+
+      <a class="proj reveal" href="#" data-link>
+        <span class="idx">C-01</span>
+        <div>
+          <h3>AES-256 Encrypted File Forensics<span class="arrow">↗</span></h3>
+          <p>End-to-end digital forensic investigation recovering sensitive AES-256 encrypted data from a disk image, using decryption, cryptographic hashing for integrity, and metadata/timeline analysis to reconstruct user activity.</p>
+          <div class="meta"><span>Autopsy</span><span>Kali Linux</span><span>Forensics</span></div>
+        </div>
+        <span class="role">Investigation</span>
+      </a>
+
+      <a class="proj reveal" href="https://github.com/zyrathant/Security-Metrics-Dashboard" target="_blank" rel="noopener">
+        <span class="idx">C-02</span>
+        <div>
+          <h3>Security Metrics Dashboard<span class="arrow">↗</span></h3>
+          <p>A Python dashboard for surfacing security metrics and log-derived signals, built over a semester break as a self-directed high-distinction project.</p>
+          <div class="meta"><span>Python</span><span>Data Analysis</span><span>Public repo</span></div>
+        </div>
+        <span class="role">Build</span>
+      </a>
+
+      <a class="proj reveal" href="#" data-link>
+        <span class="idx">C-03</span>
+        <div>
+          <h3>Hybrid Quantum-Resistant Cryptography for IoT<span class="arrow">↗</span></h3>
+          <p>Research paper (CITA submission): a C benchmark harness comparing classical and post-quantum key exchange on gem5-simulated low-power hardware, with statistical ciphertext analysis validating the hybrid construction.</p>
+          <div class="meta"><span>C</span><span>gem5</span><span>Post-Quantum Crypto</span><span>Research</span></div>
+        </div>
+        <span class="role">Research</span>
+      </a>
+
+      <a class="proj reveal" href="#" data-link>
+        <span class="idx">C-04</span>
+        <div>
+          <h3>Agentic AI for Cost Reduction — P&amp;G Capstone<span class="arrow">↗</span></h3>
+          <p>As technical lead and project manager, led a 5-person team building an agentic AI decision-support system for Procter &amp; Gamble across 600+ SKUs. Built the scenario-simulation backend and the full analytics frontend.</p>
+          <div class="meta"><span>FastAPI</span><span>LangGraph</span><span>PostgreSQL</span><span>Industry</span></div>
+        </div>
+        <span class="role">Tech Lead</span>
+      </a>
+
+      <a class="proj reveal" href="#" data-link>
+        <span class="idx">C-05</span>
+        <div>
+          <h3>Renalyze — AI/ML Renal Diagnosis Platform<span class="arrow">↗</span></h3>
+          <p>Dual-stream diagnostic engine (EfficientNet + Balanced Random Forest) with a 3D NIfTI/DICOM visualisation pipeline and an LLM layer translating outputs into accessible patient education.</p>
+          <div class="meta"><span>PyTorch</span><span>PyVista</span><span>Flask</span><span>Mistral-7B</span></div>
+        </div>
+        <span class="role">Engineer</span>
+      </a>
+
+      <a class="proj reveal" href="https://github.com/zyrathant" target="_blank" rel="noopener">
+        <span class="idx">C-06</span>
+        <div>
+          <h3>Security in Computing &amp; IT — A1 / A2<span class="arrow">↗</span></h3>
+          <p>Coursework repositories exploring applied security concepts in Python, from access control to defensive tooling.</p>
+          <div class="meta"><span>Python</span><span>Coursework</span><span>Public repos</span></div>
+        </div>
+        <span class="role">Coursework</span>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="wrap contact">
+    <div class="exhibit reveal">
+      <span class="no">EXHIBIT 04</span>
+      <h2>Contact</h2>
+      <span class="hash">sha256 · 0d5a9fce…contact</span>
+    </div>
+    <h2 class="big reveal">Let's trace something<br>worth solving.</h2>
+    <div class="clinks reveal">
+      <a class="clink" href="mailto:zyrathant@gmail.com">
+        <span><span class="l">Email</span><br><span class="val">zyrathant@gmail.com</span></span><span class="go">↗</span>
+      </a>
+      <a class="clink" href="https://github.com/zyrathant" target="_blank" rel="noopener">
+        <span><span class="l">GitHub</span><br><span class="val">github.com/zyrathant</span></span><span class="go">↗</span>
+      </a>
+      <a class="clink" href="#" data-link>
+        <span><span class="l">LinkedIn</span><br><span class="val">Zyra Thant</span></span><span class="go">↗</span>
+      </a>
+      <a class="clink" href="#">
+        <span><span class="l">Location</span><br><span class="val">Ho Chi Minh City, VN</span></span><span class="go">↗</span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span class="mono">© 2026 Phyu Phyu Shinn Thant</span>
+    <span class="mono" id="clock">--:--:-- UTC</span>
+    <span class="mono">Case status: open</span>
+  </div>
+</footer>
+
+<script>
+  // header shadow on scroll
+  const header=document.getElementById('header');
+  addEventListener('scroll',()=>header.classList.toggle('scrolled',scrollY>10),{passive:true});
+
+  // reveal on scroll
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(!reduce){
+    const io=new IntersectionObserver((es)=>{
+      es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+    },{threshold:.12,rootMargin:'0px 0px -8% 0px'});
+    document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  }else{
+    document.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'));
+  }
+
+  // custom cursor
+  const cur=document.getElementById('cursor');
+  if(!reduce && matchMedia('(hover:hover)').matches){
+    let x=innerWidth/2,y=innerHeight/2,cx=x,cy=y;
+    addEventListener('mousemove',e=>{x=e.clientX;y=e.clientY;cur.style.opacity=1;});
+    (function loop(){cx+=(x-cx)*.2;cy+=(y-cy)*.2;cur.style.transform=`translate(${cx}px,${cy}px) translate(-50%,-50%)`;requestAnimationFrame(loop);})();
+    document.querySelectorAll('a,.tag').forEach(el=>{
+      el.addEventListener('mouseenter',()=>cur.classList.add('hover'));
+      el.addEventListener('mouseleave',()=>cur.classList.remove('hover'));
+    });
+  }
+
+  // UTC clock in footer (forensic timestamp motif)
+  const clock=document.getElementById('clock');
+  function tick(){const d=new Date();clock.textContent=d.toISOString().slice(11,19)+' UTC';}
+  tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
